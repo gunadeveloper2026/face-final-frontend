@@ -10,12 +10,22 @@ export const enrollFace = (userId, imageFile) => {
   const form = new FormData();
   form.append('userId', userId);
   form.append('image', imageFile);
-  return api.post('/face/enroll', form, { headers: { 'Content-Type': 'multipart/form-data' } });
+  return api.post('/face/enroll', form, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+      Authorization: api.defaults.headers.common.Authorization || '',
+    },
+  });
 };
 export const recognizeFace = (imageFile) => {
   const form = new FormData();
   form.append('image', imageFile);
-  return api.post('/face/recognize', form, { headers: { 'Content-Type': 'multipart/form-data' } });
+  return api.post('/face/recognize', form, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+      Authorization: api.defaults.headers.common.Authorization || '',
+    },
+  });
 };
 
 export const markAttendance = (userId, type = 'checkIn') => {
