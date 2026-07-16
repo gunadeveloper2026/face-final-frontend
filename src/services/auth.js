@@ -1,7 +1,11 @@
 import api from './api';
 
 export const setAuthToken = (token) => {
-  api.defaults.headers.common.Authorization = token ? `Bearer ${token}` : '';
+  if (token) {
+    api.defaults.headers.common.Authorization = `Bearer ${token}`;
+  } else {
+    delete api.defaults.headers.common.Authorization;
+  }
 };
 
 export const register = (payload) => api.post('/auth/register', payload);
