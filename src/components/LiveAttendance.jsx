@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { io } from 'socket.io-client'
 import { recognizeFace, markAttendance } from '../services/auth'
+import { socketURL } from '../services/api'
 
-const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5001'
+const SOCKET_URL = socketURL
 const AUTO_CAPTURE_INTERVAL = 4000
 const RECOGNITION_COOLDOWN_MS = 15000
 
