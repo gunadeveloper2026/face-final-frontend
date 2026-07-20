@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
 import { useAuth } from './contexts/AuthContext';
 import Dashboard from './pages/Dashboard';
@@ -18,26 +18,34 @@ import Empty from './pages/Empty';
 
 export default function App(){
   const { user, logout } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const closeMenu = () => setMenuOpen(false);
 
   return (
     <BrowserRouter>
       <div className="app-shell">
         <header className="app-header">
           <div className="brand">Face Attendance</div>
-          <nav className="app-nav">
+          <button className={`menu-toggle ${menuOpen ? 'open' : ''}`} onClick={() => setMenuOpen((open) => !open)} aria-label="Toggle navigation">
+            <span />
+            <span />
+            <span />
+          </button>
+          <nav className={`app-nav ${menuOpen ? 'open' : ''}`}>
             <Link to="/">Dashboard</Link>
             {user && <Link to="/live">Live</Link>}
             {user && user.role === 'admin' && <Link to="/enroll">Enroll</Link>}
             {user && user.role === 'admin' && <Link to="/register">Register</Link>}
             {user && <Link to="/recognize">Recognize</Link>}
-            {user && <Link to="/history">History</Link>}
-            {user && <Link to="/chart">Analytics</Link>}
-            {user && user.role === 'admin' && <Link to="/admin">Admin</Link>}
-            {user && user.role === 'admin' && <Link to="/reports">Reports</Link>}
+            {user && <Link to="/history" onClick={closeMenu}>History</Link>}
+            {user && <Link to="/chart" onClick={closeMenu}>Analytics</Link>}
+            {user && user.role === 'admin' && <Link to="/admin" onClick={closeMenu}>Admin</Link>}
+            {user && user.role === 'admin' && <Link to="/reports" onClick={closeMenu}>Reports</Link>}
             {user ? (
-              <button className="button secondary" type="button" onClick={logout}>Sign Out</button>
+              <button className="button secondary" type="button" onClick={() => { logout(); closeMenu(); }}>Sign Out</button>
             ) : (
-              <Link to="/login">Login</Link>
+              <Link to="/login" onClick={closeMenu}>Login</Link>
             )}
           </nav>
         </header>

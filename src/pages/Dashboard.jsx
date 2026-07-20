@@ -36,6 +36,29 @@ export default function Dashboard(){
         </div>
       </section>
 
+      <section className="kpi-row">
+        <div className="kpi-card">
+          <p className="stat-label">Employees</p>
+          <p className="stat-value">42</p>
+          <span className="kpi-note">Active roster</span>
+        </div>
+        <div className="kpi-card">
+          <p className="stat-label">Today check-ins</p>
+          <p className="stat-value">18</p>
+          <span className="kpi-note">Current day</span>
+        </div>
+        <div className="kpi-card">
+          <p className="stat-label">Late arrivals</p>
+          <p className="stat-value">4</p>
+          <span className="kpi-note">Today only</span>
+        </div>
+        <div className="kpi-card">
+          <p className="stat-label">Reports pending</p>
+          <p className="stat-value">2</p>
+          <span className="kpi-note">Action required</span>
+        </div>
+      </section>
+
       <section className="stats-grid">
         <div className="stat-card animated-card">
           <p className="stat-label">Employees</p>
