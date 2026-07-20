@@ -28,6 +28,7 @@ export default function App(){
             <Link to="/">Dashboard</Link>
             {user && <Link to="/live">Live</Link>}
             {user && user.role === 'admin' && <Link to="/enroll">Enroll</Link>}
+            {user && user.role === 'admin' && <Link to="/register">Register</Link>}
             {user && <Link to="/recognize">Recognize</Link>}
             {user && <Link to="/history">History</Link>}
             {user && <Link to="/chart">Analytics</Link>}
