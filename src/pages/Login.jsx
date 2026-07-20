@@ -27,6 +27,7 @@ export default function Login(){
   return (
     <div className="form-page">
       <div className="form-card">
+        <p className="eyebrow">Secure access</p>
         <h1>Employee Login</h1>
         <p>Use your credentials to access attendance tools.</p>
         <form onSubmit={handleSubmit}>

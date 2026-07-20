@@ -23,6 +23,7 @@ export default function Register(){
   return (
     <div className="form-page">
       <div className="form-card">
+        <p className="eyebrow">Admin onboarding</p>
         <h1>Create Employee Account</h1>
         <p>Register a new employee account before face enrollment.</p>
         <form onSubmit={handleSubmit}>
