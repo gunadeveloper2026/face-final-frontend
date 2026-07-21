@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { LogIn } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { apiHost, wasApiMisconfigured } from '../services/api';
 
 export default function Login() {
   const { login } = useAuth();
@@ -61,6 +62,12 @@ export default function Login() {
         <p className="form-footer">
           Back to <Link to="/">dashboard</Link>
         </p>
+        {wasApiMisconfigured && (
+          <p className="info-text" style={{ color: '#fbbf24' }}>
+            Wrong API URL was detected and auto-fixed. In Vercel, set VITE_API_URL to the Render backend URL below, then redeploy.
+          </p>
+        )}
+        <p className="api-debug">API: {apiHost}</p>
       </div>
     </div>
   );
