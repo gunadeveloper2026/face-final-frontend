@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { LogIn } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
-export default function Login(){
+export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({ email: '', password: '' });
   const [message, setMessage] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (event) => {
     setForm({ ...form, [event.target.name]: event.target.value });
@@ -14,34 +16,44 @@ export default function Login(){
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setMessage('Signing in...');
+    setSubmitting(true);
+    setMessage('Signing in…');
     try {
       await login(form);
-      setMessage('Login successful. Redirecting...');
       navigate('/live');
     } catch (err) {
       setMessage(err.response?.data?.message || err.message || 'Login failed');
+    } finally {
+      setSubmitting(false);
     }
   };
 
   return (
     <div className="form-page">
       <div className="form-card">
+        <div className="form-icon">
+          <LogIn size={22} />
+        </div>
         <p className="eyebrow">Secure access</p>
         <h1>Employee Login</h1>
         <p>Use your credentials to access attendance tools.</p>
         <form onSubmit={handleSubmit}>
           <div className="form-field">
-            <label>Email</label>
-            <input name="email" type="email" value={form.email} onChange={handleChange} placeholder="name@example.com" required />
+            <label htmlFor="email">Email</label>
+            <input id="email" name="email" type="email" value={form.email} onChange={handleChange} placeholder="name@example.com" required autoComplete="email" />
           </div>
           <div className="form-field">
-            <label>Password</label>
-            <input name="password" type="password" value={form.password} onChange={handleChange} placeholder="********" required />
+            <label htmlFor="password">Password</label>
+            <input id="password" name="password" type="password" value={form.password} onChange={handleChange} placeholder="••••••••" required autoComplete="current-password" />
           </div>
-          <button className="button primary" type="submit">Sign In</button>
+          <button className="button primary" type="submit" disabled={submitting}>
+            {submitting ? 'Signing in…' : 'Sign In'}
+          </button>
         </form>
-        {message && <p className="info-text">{message}</p>}
+        {message && !submitting && <p className="info-text">{message}</p>}
+        <p className="form-footer">
+          Back to <Link to="/">dashboard</Link>
+        </p>
       </div>
     </div>
   );

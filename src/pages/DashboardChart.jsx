@@ -5,12 +5,79 @@ import { Bar, Pie } from 'react-chartjs-2';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, LineElement, PointElement, ArcElement, Tooltip, Legend);
 
-export default function DashboardChart() {
-  const [summary, setSummary] = useState(null);
-  const [loading, setLoading] = useState(true);
+const barOptions = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: { legend: { display: false } },
+  scales: {
+    x: { grid: { color: 'rgba(148,163,184,0.08)' }, ticks: { color: '#94a3b8' } },
+    y: { grid: { color: 'rgba(148,163,184,0.08)' }, ticks: { color: '#94a3b8' }, beginAtZero: true },
+  },
+};
+
+const pieOptions = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1', padding: 16 } } },
+};
+
+function TrendChart({ summary }) {
+  const barData = useMemo(() => {
+    if (!summary) return null;
+    const dailyTrend = Array.isArray(summary.dailyTrend) ? summary.dailyTrend : [];
+    return {
+      labels: dailyTrend.map((item) => item.day.slice(5)),
+      datasets: [{
+        label: 'Check-ins',
+        data: dailyTrend.map((item) => item.count),
+        backgroundColor: 'rgba(56, 189, 248, 0.65)',
+        borderRadius: 8,
+        borderSkipped: false,
+      }],
+    };
+  }, [summary]);
+
+  if (!barData) {
+    return <div className="chart-placeholder">No trend data yet</div>;
+  }
+
+  return <Bar data={barData} options={barOptions} />;
+}
+
+function StatusPie({ summary }) {
+  const pieData = useMemo(() => {
+    if (!summary) return null;
+    const counts = summary.statusCounts || { present: 0, late: 0, absent: 0 };
+    return {
+      labels: ['Present', 'Late', 'Absent'],
+      datasets: [{
+        data: [counts.present, counts.late, counts.absent],
+        backgroundColor: ['#34d399', '#fbbf24', '#fb7185'],
+        borderColor: ['#065f46', '#b45309', '#be123c'],
+        borderWidth: 1,
+      }],
+    };
+  }, [summary]);
+
+  if (!pieData) {
+    return <div className="chart-placeholder">No status data yet</div>;
+  }
+
+  return <Pie data={pieData} options={pieOptions} />;
+}
+
+export default function DashboardChart({ embedded = false, summary: externalSummary = null }) {
+  const [summary, setSummary] = useState(externalSummary);
+  const [loading, setLoading] = useState(!embedded);
   const [error, setError] = useState('');
 
   useEffect(() => {
+    if (embedded) {
+      setSummary(externalSummary);
+      setLoading(false);
+      return undefined;
+    }
+
     const load = async () => {
       try {
         const res = await getDashboardSummary();
@@ -22,36 +89,14 @@ export default function DashboardChart() {
       }
     };
     load();
-  }, []);
+  }, [embedded, externalSummary]);
 
-  const pieData = useMemo(() => {
-    if (!summary) return null;
-    const counts = summary.statusCounts || { present: 0, late: 0, absent: 0 };
-    return {
-      labels: ['Present', 'Late', 'Absent'],
-      datasets: [{
-        data: [counts.present, counts.late, counts.absent],
-        backgroundColor: ['#22c55e', '#f97316', '#fb7185'],
-        borderColor: ['#166534', '#c2410c', '#be123c'],
-        borderWidth: 1
-      }]
-    };
-  }, [summary]);
+  if (embedded) {
+    if (!summary) return <div className="chart-placeholder">Loading chart…</div>;
+    return <TrendChart summary={summary} />;
+  }
 
-  const barData = useMemo(() => {
-    if (!summary) return null;
-    const dailyTrend = Array.isArray(summary.dailyTrend) ? summary.dailyTrend : [];
-    return {
-      labels: dailyTrend.map((item) => item.day),
-      datasets: [{
-        label: 'Attendance count',
-        data: dailyTrend.map((item) => item.count),
-        backgroundColor: 'rgba(56, 189, 248, 0.7)'
-      }]
-    };
-  }, [summary]);
-
-  if (loading) return <div className="panel-card"><p>Loading dashboard data...</p></div>;
+  if (loading) return <div className="panel-card"><p>Loading dashboard data…</p></div>;
   if (error) return <div className="panel-card"><p className="info-text">{error}</p></div>;
 
   return (
@@ -81,13 +126,13 @@ export default function DashboardChart() {
         <div className="panel-card chart-panel">
           <h3>Daily attendance trend</h3>
           <div className="chart-wrapper">
-            <Bar data={barData} options={{ responsive: true, maintainAspectRatio: false }} />
+            <TrendChart summary={summary} />
           </div>
         </div>
         <div className="panel-card chart-panel">
           <h3>Status distribution</h3>
           <div className="chart-wrapper">
-            <Pie data={pieData} options={{ responsive: true, maintainAspectRatio: false }} />
+            <StatusPie summary={summary} />
           </div>
         </div>
       </section>
