@@ -21,6 +21,7 @@ export default function Dashboard() {
   const [lastUpdated, setLastUpdated] = useState(null);
   const [liveEvents, setLiveEvents] = useState([]);
   const [pulseKey, setPulseKey] = useState(0);
+  const [fetchError, setFetchError] = useState('');
   const socketRef = useRef(null);
 
   const applySummary = useCallback((data) => {
@@ -35,8 +36,10 @@ export default function Dashboard() {
     try {
       const res = await getDashboardSummary();
       applySummary(res.data);
-    } catch {
-      /* silent — socket may still deliver updates */
+      setFetchError('');
+    } catch (err) {
+      const detail = err.response?.data?.message || err.response?.data?.error || err.message;
+      setFetchError(detail);
     } finally {
       setLoading(false);
     }
@@ -199,6 +202,13 @@ export default function Dashboard() {
 
       {user ? (
         <>
+          {fetchError && (
+            <section className="panel-card" style={{ borderColor: 'rgba(251,113,133,0.4)' }}>
+              <p className="info-text" style={{ color: '#fb7185', margin: 0 }}>
+                {fetchError} — Try signing out and back in, or wait if the server is waking up.
+              </p>
+            </section>
+          )}
           <section className="kpi-row">
             {metricCards.map(({ label, value, note, accent, Icon }, i) => (
               <motion.div

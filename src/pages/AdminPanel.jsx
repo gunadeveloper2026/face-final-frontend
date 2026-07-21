@@ -13,7 +13,8 @@ export default function AdminPanel(){
         const res = await api.get('/users');
         setUsers(res.data.users);
       } catch (err) {
-        setMessage(err.response?.data?.message || err.message);
+        const detail = err.response?.data?.message || err.response?.data?.error || err.message;
+        setMessage(detail || 'Failed to load users. Admin login required.');
       }
     };
     fetchUsers();

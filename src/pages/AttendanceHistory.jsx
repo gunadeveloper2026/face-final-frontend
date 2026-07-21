@@ -18,7 +18,8 @@ export default function AttendanceHistory() {
       const res = await getUserHistory(params);
       setRecords(res.data.records);
     } catch (err) {
-      setMessage(err.response?.data?.message || err.message);
+      const detail = err.response?.data?.message || err.response?.data?.error || err.message;
+      setMessage(detail || 'Failed to load history. Please sign in again.');
     } finally {
       setLoading(false);
     }

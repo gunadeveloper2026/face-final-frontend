@@ -22,11 +22,15 @@ export default function Login() {
       await login(form);
       navigate('/live');
     } catch (err) {
-      setMessage(err.response?.data?.message || err.message || 'Login failed');
+      const detail = err.response?.data?.message || err.response?.data?.error || err.message;
+      setMessage(detail || 'Login failed — check credentials or wait for server to wake up.');
     } finally {
       setSubmitting(false);
     }
   };
+
+  const params = new URLSearchParams(window.location.search);
+  const sessionExpired = params.get('session') === 'expired';
 
   return (
     <div className="form-page">
@@ -37,6 +41,9 @@ export default function Login() {
         <p className="eyebrow">Secure access</p>
         <h1>Employee Login</h1>
         <p>Use your credentials to access attendance tools.</p>
+        {sessionExpired && (
+          <p className="info-text" style={{ color: '#fbbf24' }}>Your session expired. Please sign in again.</p>
+        )}
         <form onSubmit={handleSubmit}>
           <div className="form-field">
             <label htmlFor="email">Email</label>

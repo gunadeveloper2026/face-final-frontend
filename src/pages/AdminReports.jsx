@@ -24,7 +24,8 @@ export default function AdminReports() {
       setRecords(recordsRes.data.records);
       setReports(reportsRes.data);
     } catch (err) {
-      setMessage(err.response?.data?.message || err.message);
+      const detail = err.response?.data?.message || err.response?.data?.error || err.message;
+      setMessage(detail || 'Failed to load reports. Admin login required.');
     } finally {
       setLoading(false);
     }

@@ -83,7 +83,7 @@ export default function DashboardChart({ embedded = false, summary: externalSumm
         const res = await getDashboardSummary();
         setSummary(res.data);
       } catch (err) {
-        setError(err.response?.data?.error || err.message);
+        setError(err.response?.data?.message || err.response?.data?.error || err.message || 'Failed to load analytics.');
       } finally {
         setLoading(false);
       }
